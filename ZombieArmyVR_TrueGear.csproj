@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>ZombieArmyVR_TrueGear</AssemblyName>
+    <RootNamespace>ZombieArmyVR_TrueGear</RootNamespace>
+    <Version>1.0.19</Version>
+    <Product>Zombie Army VR TrueGear Mod</Product>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>10</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <Import Project="Local.Game.props" Condition="Exists('Local.Game.props')" />
+  <PropertyGroup>
+    <GameDirectory Condition="'$(GameDirectory)' == ''">$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildProjectDirectory)', 'Zombie Army VR.exe'))</GameDirectory>
+    <TrueGearSdkPath Condition="'$(TrueGearSdkPath)' == '' and Exists('libs\TrueGearSDK.dll')">$(MSBuildProjectDirectory)\libs\TrueGearSDK.dll</TrueGearSdkPath>
+    <TrueGearSdkPath Condition="'$(TrueGearSdkPath)' == ''">$(GameDirectory)\BepInEx\plugins\ZombieArmyVR_TrueGear\TrueGearSDK.dll</TrueGearSdkPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="TrueGearSDK"><HintPath>$(TrueGearSdkPath)</HintPath><Private>true</Private></Reference>
+    <Reference Include="BepInEx.Core"><HintPath>$(GameDirectory)\BepInEx\core\BepInEx.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.Common"><HintPath>$(GameDirectory)\BepInEx\core\BepInEx.Unity.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP"><HintPath>$(GameDirectory)\BepInEx\core\BepInEx.Unity.IL2CPP.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(GameDirectory)\BepInEx\core\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(GameDirectory)\BepInEx\core\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Common"><HintPath>$(GameDirectory)\BepInEx\core\Il2CppInterop.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="$(GameDirectory)\BepInEx\interop\*.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="CheckGameAssemblies" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(GameDirectory)\BepInEx\interop\ZombieArmyVR.dll')" Text="Extract the project under Zombie Army VR or set GameDirectory to your game folder. Start the game with BepInEx IL2CPP once to generate the interop assemblies." />
+    <Error Condition="!Exists('$(TrueGearSdkPath)')" Text="Place the original TrueGearSDK.dll in the project's libs folder or set TrueGearSdkPath to its full path (SHA256 DC9EEC150EA4A9A06700697C7B668894FC2135AE79C95F674CF467C1D0EE92A4)." />
+  </Target>
+</Project>
